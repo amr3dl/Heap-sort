@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heap Sort - Realistic Algorithm Simulation</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .heap-node {
+            transition: all 0.5s ease;
+        }
+
+        .node-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .heap-edge {
+            stroke: #64748b;
+            stroke-width: 2;
+            transition: all 0.5s ease;
+        }
+
+        .heap-edge-active {
+            stroke: #f59e0b;
+            stroke-width: 3;
+        }
+
+        .node-active {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+        }
+
+        .node-compare {
+            background-color: #fef3c7 !important;
+            border-color: #f59e0b !important;
+        }
+
+        .node-swap {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+        }
+
+        .node-sorted {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+        }
+
+        .node-heapified {
+            background-color: #dbeafe !important;
+            border-color: #3b82f6 !important;
+        }
+
+        .phase-active {
+            border-left: 4px solid #3b82f6;
+            background-color: #eff6ff;
+        }
+
+        .algorithm-step {
+            border-left: 3px solid #e2e8f0;
+            padding-left: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .algorithm-step-active {
+            border-left-color: #3b82f6;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Heap Sort Algorithm</h1>
+                    <p class="text-sm text-slate-600">Realistic step-by-step simulation</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-amber-500 mr-1"></div>
+                            <span class="text-xs">Comparing</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-red-500 mr-1"></div>
+                            <span class="text-xs">Swapping</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-blue-500 mr-1"></div>
+                            <span class="text-xs">Heapified</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-green-500 mr-1"></div>
+                            <span class="text-xs">Sorted</span>
+                        </div>
+                    </div>
+                    <button onclick="resetSimulation()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 text-sm font-medium">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Panel: Controls and Algorithm Steps -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Control Panel -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Simulation Controls</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Array Input</label>
+                            <div class="flex space-x-2">
+                                <input type="text" id="arrayInput" value="4,10,3,5,1,8,7,2" 
+                                       class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 code-font">
+                                <button onclick="updateArrayFromInput()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                                    Update
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Speed</label>
+                            <input type="range" id="speedControl" min="1" max="10" value="5" 
+                                   class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>Slow</span>
+                                <span>Medium</span>
+                                <span>Fast</span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="prevStep()" id="prevBtn" 
+                                    class="py-3 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                                ← Previous Step
+                            </button>
+                            <button onclick="nextStep()" id="nextBtn" 
+                                    class="py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                                Next Step →
+                            </button>
+                        </div>
+                        
+                        <button onclick="toggleAutoPlay()" id="autoPlayBtn" 
+                                class="w-full py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium">
+                            ▶ Start Auto Play
+                        </button>
+                        
+                        <div class="pt-4 border-t border-slate-200">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-600">Comparisons:</span>
+                                <span id="comparisonCount" class="font-semibold">0</span>
+                            </div>
+                            <div class="flex justify-between text-sm mt-1">
+                                <span class="text-slate-600">Swaps:</span>
+                                <span id="swapCount" class="font-semibold">0</span>
+                            </div>
+                            <div class="flex justify-between text-sm mt-1">
+                                <span class="text-slate-600">Current Step:</span>
+                                <span id="currentStep" class="font-semibold">0/0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Algorithm Phases -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Algorithm Phases</h3>
+                    
+                    <div class="space-y-3">
+                        <div id="phaseBuild" class="phase-active p-3 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold mr-3">1</div>
+                                <div>
+                                    <h4 class="font-medium text-slate-800">Build Max Heap</h4>
+                                    <p class="text-sm text-slate-600">Convert array into a max heap</p>
+                                </div>
+                            </div>
+                            <div id="phaseBuildSteps" class="mt-3 ml-11 space-y-2">
+                                <!-- Steps will be inserted here -->
+                            </div>
+                        </div>
+                        
+                        <div id="phaseSort" class="p-3 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-semibold mr-3">2</div>
+                                <div>
+                                    <h4 class="font-medium text-slate-800">Heap Sort</h4>
+                                    <p class="text-sm text-slate-600">Extract elements from heap</p>
+                                </div>
+                            </div>
+                            <div id="phaseSortSteps" class="mt-3 ml-11 space-y-2 hidden">
+                                <!-- Steps will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Algorithm Explanation -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Current Operation</h3>
+                    <div id="currentOperation" class="text-slate-700">
+                        <p class="text-sm">Click "Next Step" to start the simulation...</p>
+                    </div>
+                    <div id="codeSnippet" class="mt-4 p-3 bg-slate-50 rounded-lg border border-slate-200 code-font text-sm hidden">
+                        <!-- Code snippet will be inserted here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel: Visualizations -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Heap Tree Visualization -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-slate-800">Heap Tree Visualization</h3>
+                        <div class="text-sm text-slate-600">
+                            Heap Size: <span id="heapSize" class="font-semibold">8</span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative h-96 overflow-auto border border-slate-200 rounded-lg bg-slate-50">
+                        <svg id="heapTreeSVG" class="w-full h-full" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
+                            <!-- Edges will be drawn here -->
+                        </svg>
+                        <div id="heapNodes" class="absolute inset-0">
+                            <!-- Nodes will be positioned here -->
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 text-center text-sm text-slate-600">
+                        Parent-Child Relationships: <span class="code-font">parent = i, left = 2i+1, right = 2i+2</span>
+                    </div>
+                </div>
+                
+                <!-- Array Representation -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Array Representation</h3>
+                    
+                    <div class="space-y-4">
+                        <!-- Current Array -->
+                        <div>
+                            <h4 class="text-sm font-medium text-slate-700 mb-2">Current Array State</h4>
+                            <div id="arrayVisualization" class="flex flex-wrap gap-2 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                <!-- Array elements will be inserted here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Heap vs Sorted Partition -->
+                        <div>
+                            <h4 class="text-sm font-medium text-slate-700 mb-2">Heap vs Sorted Partition</h4>
+                            <div class="relative h-12 bg-slate-100 rounded-lg overflow-hidden border border-slate-200">
+                                <div id="heapPartition" class="absolute left-0 top-0 bottom-0 bg-blue-100 border-r-2 border-blue-300 transition-all duration-500"></div>
+                                <div id="sortedPartition" class="absolute right-0 top-0 bottom-0 bg-green-100 border-l-2 border-green-300 transition-all duration-500"></div>
+                                <div class="absolute inset-0 flex items-center justify-center text-sm text-slate-600">
+                                    <span class="absolute left-4">Heap Area</span>
+                                    <span class="absolute right-4">Sorted Area</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detailed Array Info -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-blue-600" id="rootValue">4</div>
+                                <div class="text-xs text-slate-600 mt-1">Root (arr[0])</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-emerald-600" id="lastHeapValue">2</div>
+                                <div class="text-xs text-slate-600 mt-1">Last Heap Element</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-amber-600" id="largestValue">10</div>
+                                <div class="text-xs text-slate-600 mt-1">Largest in Heap</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-red-600" id="swapValue">-</div>
+                                <div class="text-xs text-slate-600 mt-1">Element to Swap</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Heap Properties -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Heap Properties</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <div class="flex items-center p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold mr-3">
+                                    Max
+                                </div>
+                                <div>
+                                    <div class="font-medium text-slate-800">Max-Heap Property</div>
+                                    <div class="text-sm text-slate-600">Parent ≥ Children</div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <div class="text-sm font-medium text-slate-700 mb-2">Heapify Process</div>
+                                <div class="text-sm text-slate-600 space-y-1">
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
+                                        <span>Start from last non-leaf node</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
+                                        <span>Compare parent with children</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
+                                        <span>Swap if child is larger</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
+                                        <span>Recursively heapify affected subtree</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+                                <div class="text-sm font-medium text-slate-700 mb-2">Current Heap Status</div>
+                                <div id="heapStatus" class="text-sm text-emerald-700">
+                                    Building heap...
+                                </div>
+                            </div>
+                            
+                            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200">
+                                <div class="text-sm font-medium text-slate-700 mb-2">Next Operation</div>
+                                <div id="nextOperation" class="text-sm text-amber-700">
+                                    Heapify from index 3
+                                </div>
+                            </div>
+                            
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <div class="text-sm font-medium text-slate-700 mb-1">Index Mapping</div>
+                                <div class="text-xs text-slate-600 code-font">
+                                    <div>parent(i) = floor((i-1)/2)</div>
+                                    <div>left(i) = 2i + 1</div>
+                                    <div>right(i) = 2i + 2</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-sm text-slate-600">
+                <p>Heap Sort Algorithm Simulation • Time Complexity: O(n log n) • Space Complexity: O(1)</p>
+                <p class="mt-1">Realistic visualization of the heap data structure and sorting process</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global state
+        const state = {
+            array: [4, 10, 3, 5, 1, 8, 7, 2],
+            steps: [],
+            currentStep: 0,
+            isPlaying: false,
+            speed: 500,
+            comparisons: 0,
+            swaps: 0,
+            heapSize: 8,
+            phase: 'build', // 'build' or 'sort'
+            autoPlayInterval: null
+        };
+
+        // Initialize simulation
+        function initSimulation() {
+            generateSteps();
+            renderArray();
+            renderHeapTree();
+            updateControls();
+            updateStepDetails();
+        }
+
+        // Generate all steps of heap sort algorithm
+        function generateSteps() {
+            state.steps = [];
+            let arr = [...state.array];
+            let n = arr.length;
+            let steps = [];
+            let comparisons = 0;
+            let swaps = 0;
+
+            // Step 0: Initial state
+            steps.push({
+                type: 'init',
+                arr: [...arr],
+                message: 'Starting with initial array',
+                heapSize: n,
+                activeNodes: [],
+                compareNodes: [],
+                swapNodes: [],
+                code: '// Initial array'
+            });
+
+            // PHASE 1: Build Max Heap
+            // Start from last non-leaf node and heapify each
+            for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+                steps.push({
+                    type: 'heapify_start',
+                    arr: [...arr],
+                    heapifyIndex: i,
+                    heapSize: n,
+                    message: `Heapifying from index ${i} (value: ${arr[i]})`,
+                    activeNodes: [i],
+                    compareNodes: [],
+                    swapNodes: [],
+                    code: `for (i = ${i}; i >= 0; i--) {\n  heapify(arr, n, i);\n}`
+                });
+
+                // Recursive heapify
+                let heapifyStack = [i];
+                while (heapifyStack.length > 0) {
+                    let idx = heapifyStack.pop();
+                    let largest = idx;
+                    let left = 2 * idx + 1;
+                    let right = 2 * idx + 2;
+
+                    // Compare with left child
+                    if (left < n) {
+                        comparisons++;
+                        steps.push({
+                            type: 'compare',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: n,
+                            message: `Comparing parent ${arr[idx]} at index ${idx} with left child ${arr[left]} at index ${left}`,
+                            activeNodes: [idx],
+                            compareNodes: [idx, left],
+                            swapNodes: [],
+                            code: `if (left < n && arr[left] > arr[largest]) {\n  largest = left;\n}`,
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        if (arr[left] > arr[largest]) {
+                            largest = left;
+                        }
+                    }
+
+                    // Compare with right child
+                    if (right < n) {
+                        comparisons++;
+                        steps.push({
+                            type: 'compare',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: n,
+                            message: `Comparing ${largest === idx ? 'parent' : 'left child'} ${arr[largest]} with right child ${arr[right]} at index ${right}`,
+                            activeNodes: [idx],
+                            compareNodes: [largest, right],
+                            swapNodes: [],
+                            code: `if (right < n && arr[right] > arr[largest]) {\n  largest = right;\n}`,
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        if (arr[right] > arr[largest]) {
+                            largest = right;
+                        }
+                    }
+
+                    // If largest is not the current index, swap and continue heapifying
+                    if (largest !== idx) {
+                        swaps++;
+                        steps.push({
+                            type: 'swap',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: n,
+                            message: `Swapping ${arr[idx]} at index ${idx} with ${arr[largest]} at index ${largest}`,
+                            activeNodes: [idx],
+                            compareNodes: [],
+                            swapNodes: [idx, largest],
+                            code: `if (largest != i) {\n  swap(arr[i], arr[largest]);\n  heapify(arr, n, largest);\n}`,
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        // Perform the swap
+                        [arr[idx], arr[largest]] = [arr[largest], arr[idx]];
+                        steps.push({
+                            type: 'swap_done',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: n,
+                            message: `Swapped! ${arr[largest]} moved to index ${largest}, ${arr[idx]} moved to index ${idx}`,
+                            activeNodes: [largest],
+                            compareNodes: [],
+                            swapNodes: [idx, largest],
+                            code: '// Elements swapped, continue heapifying',
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        // Continue heapifying from the swapped position
+                        heapifyStack.push(largest);
+                    } else {
+                        steps.push({
+                            type: 'heapify_done',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: n,
+                            message: `Heap property satisfied at index ${idx}`,
+                            activeNodes: [idx],
+                            compareNodes: [],
+                            swapNodes: [],
+                            code: '// Heap property satisfied',
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+                    }
+                }
+            }
+
+            steps.push({
+                type: 'heap_built',
+                arr: [...arr],
+                heapSize: n,
+                message: '✅ Max Heap successfully built!',
+                activeNodes: [],
+                compareNodes: [],
+                swapNodes: [],
+                code: '// Max heap construction complete',
+                comparisons: comparisons,
+                swaps: swaps
+            });
+
+            // PHASE 2: Heap Sort
+            state.phase = 'sort';
+            for (let i = n - 1; i > 0; i--) {
+                // Swap root with last element
+                swaps++;
+                steps.push({
+                    type: 'extract_start',
+                    arr: [...arr],
+                    heapSize: i + 1,
+                    message: `Extracting max element (${arr[0]}) and swapping with last heap element (${arr[i]})`,
+                    activeNodes: [0, i],
+                    compareNodes: [],
+                    swapNodes: [0, i],
+                    code: `swap(arr[0], arr[${i}]);`,
+                    comparisons: comparisons,
+                    swaps: swaps
+                });
+
+                [arr[0], arr[i]] = [arr[i], arr[0]];
+                steps.push({
+                    type: 'extract_done',
+                    arr: [...arr],
+                    heapSize: i,
+                    message: `Moved ${arr[i]} to sorted position ${i}. Heap size reduced to ${i}`,
+                    activeNodes: [i],
+                    compareNodes: [],
+                    swapNodes: [0, i],
+                    sortedIndex: i,
+                    code: '// Max element moved to sorted position',
+                    comparisons: comparisons,
+                    swaps: swaps
+                });
+
+                // Heapify the new root
+                let idx = 0;
+                let heapifyStack = [idx];
+                while (heapifyStack.length > 0) {
+                    idx = heapifyStack.pop();
+                    let largest = idx;
+                    let left = 2 * idx + 1;
+                    let right = 2 * idx + 2;
+
+                    // Compare with left child (within heap size)
+                    if (left < i) {
+                        comparisons++;
+                        steps.push({
+                            type: 'heapify_after_extract',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: i,
+                            message: `After extraction: comparing ${arr[idx]} with left child ${arr[left]}`,
+                            activeNodes: [idx],
+                            compareNodes: [idx, left],
+                            swapNodes: [],
+                            sortedIndex: i,
+                            code: `heapify(arr, ${i}, 0);`,
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        if (arr[left] > arr[largest]) {
+                            largest = left;
+                        }
+                    }
+
+                    // Compare with right child
+                    if (right < i) {
+                        comparisons++;
+                        steps.push({
+                            type: 'heapify_after_extract',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: i,
+                            message: `Comparing ${largest === idx ? 'parent' : 'left child'} ${arr[largest]} with right child ${arr[right]}`,
+                            activeNodes: [idx],
+                            compareNodes: [largest, right],
+                            swapNodes: [],
+                            sortedIndex: i,
+                            code: '// Maintaining heap property',
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        if (arr[right] > arr[largest]) {
+                            largest = right;
+                        }
+                    }
+
+                    // Swap if needed
+                    if (largest !== idx) {
+                        swaps++;
+                        steps.push({
+                            type: 'swap_after_extract',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: i,
+                            message: `Swapping ${arr[idx]} with ${arr[largest]} to maintain heap property`,
+                            activeNodes: [idx],
+                            compareNodes: [],
+                            swapNodes: [idx, largest],
+                            sortedIndex: i,
+                            code: '// Swapping to maintain max-heap',
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        [arr[idx], arr[largest]] = [arr[largest], arr[idx]];
+                        steps.push({
+                            type: 'swap_done_extract',
+                            arr: [...arr],
+                            heapifyIndex: largest,
+                            heapSize: i,
+                            message: `Swapped! Continue heapifying from index ${largest}`,
+                            activeNodes: [largest],
+                            compareNodes: [],
+                            swapNodes: [idx, largest],
+                            sortedIndex: i,
+                            code: '// Continue heapifying',
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+
+                        heapifyStack.push(largest);
+                    } else {
+                        steps.push({
+                            type: 'heapify_complete',
+                            arr: [...arr],
+                            heapifyIndex: idx,
+                            heapSize: i,
+                            message: `Heap property restored after extraction`,
+                            activeNodes: [idx],
+                            compareNodes: [],
+                            swapNodes: [],
+                            sortedIndex: i,
+                            code: '// Heap property restored',
+                            comparisons: comparisons,
+                            swaps: swaps
+                        });
+                    }
+                }
+            }
+
+            // Final step: array sorted
+            steps.push({
+                type: 'sorted',
+                arr: [...arr],
+                heapSize: 0,
+                message: '✅ Array completely sorted!',
+                activeNodes: [],
+                compareNodes: [],
+                swapNodes: [],
+                sortedIndex: 0,
+                code: '// Sorting complete',
+                comparisons: comparisons,
+                swaps: swaps
+            });
+
+            state.steps = steps;
+            state.comparisons = comparisons;
+            state.swaps = swaps;
+        }
+
+        // Render array visualization
+        function renderArray() {
+            const container = document.getElementById('arrayVisualization');
+            container.innerHTML = '';
+            
+            const step = state.steps[state.currentStep] || { arr: state.array };
+            const arr = step.arr || state.array;
+            
+            arr.forEach((value, index) => {
+                const element = document.createElement('div');
+                element.className = 'flex flex-col items-center';
+                
+                const indexSpan = document.createElement('span');
+                indexSpan.className = 'text-xs text-slate-500 mb-1';
+                indexSpan.textContent = `[${index}]`;
+                
+                const valueDiv = document.createElement('div');
+                valueDiv.className = 'node-value w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-lg transition-all duration-300';
+                valueDiv.textContent = value;
+                
+                // Apply styling based on current step
+                const stepData = state.steps[state.currentStep];
+                if (stepData) {
+                    if (stepData.activeNodes.includes(index)) {
+                        valueDiv.classList.add('node-active');
+                    }
+                    if (stepData.compareNodes.includes(index)) {
+                        valueDiv.classList.add('node-compare');
+                    }
+                    if (stepData.swapNodes.includes(index)) {
+                        valueDiv.classList.add('node-swap');
+                    }
+                    if (stepData.sortedIndex !== undefined && index >= stepData.sortedIndex) {
+                        valueDiv.classList.add('node-sorted');
+                    }
+                    if (stepData.type === 'heapify_done' || stepData.type === 'heap_built') {
+                        valueDiv.classList.add('node-heapified');
+                    }
+                }
+                
+                element.appendChild(indexSpan);
+                element.appendChild(valueDiv);
+                container.appendChild(element);
+            });
+        }
+
+        // Render heap tree visualization
+        function renderHeapTree() {
+            const nodesContainer = document.getElementById('heapNodes');
+            const svg = document.getElementById('heapTreeSVG');
+            nodesContainer.innerHTML = '';
+            svg.innerHTML = '';
+            
+            const step = state.steps[state.currentStep] || { arr: state.array, heapSize: state.array.length };
+            const arr = step.arr || state.array;
+            const heapSize = step.heapSize || state.array.length;
+            
+            // Update heap size display
+            document.getElementById('heapSize').textContent = heapSize;
+            
+            // Update heap vs sorted partition
+            const heapPercentage = (heapSize / arr.length) * 100;
+            document.getElementById('heapPartition').style.width = `${heapPercentage}%`;
+            document.getElementById('sortedPartition').style.width = `${100 - heapPercentage}%`;
+            
+            // Calculate tree layout
+            const levels = Math.ceil(Math.log2(heapSize + 1));
+            const maxNodes = Math.pow(2, levels) - 1;
+            const nodeRadius = 28;
+            const levelHeight = 80;
+            
+            // Draw edges first (so nodes appear on top)
+            for (let i = 0; i < heapSize; i++) {
+                const left = 2 * i + 1;
+                const right = 2 * i + 2;
+                
+                if (left < heapSize) {
+                    drawEdge(i, left, levels, maxNodes, levelHeight, nodeRadius);
+                }
+                if (right < heapSize) {
+                    drawEdge(i, right, levels, maxNodes, levelHeight, nodeRadius);
+                }
+            }
+            
+            // Draw nodes
+            for (let i = 0; i < heapSize; i++) {
+                const level = Math.floor(Math.log2(i + 1));
+                const nodesInLevel = Math.pow(2, level);
+                const positionInLevel = i - (Math.pow(2, level) - 1);
+                
+                const x = (positionInLevel + 0.5) * (800 / nodesInLevel);
+                const y = 50 + level * levelHeight;
+                
+                createNode(i, arr[i], x, y, nodeRadius, step);
+            }
+            
+            // Update heap properties
+            updateHeapProperties(arr, heapSize);
+        }
+
+        function drawEdge(parentIdx, childIdx, levels, maxNodes, levelHeight, nodeRadius) {
+            const svg = document.getElementById('heapTreeSVG');
+            
+            const parentLevel = Math.floor(Math.log2(parentIdx + 1));
+            const parentNodesInLevel = Math.pow(2, parentLevel);
+            const parentPos = parentIdx - (Math.pow(2, parentLevel) - 1);
+            const parentX = (parentPos + 0.5) * (800 / parentNodesInLevel);
+            const parentY = 50 + parentLevel * levelHeight;
+            
+            const childLevel = Math.floor(Math.log2(childIdx + 1));
+            const childNodesInLevel = Math.pow(2, childLevel);
+            const childPos = childIdx - (Math.pow(2, childLevel) - 1);
+            const childX = (childPos + 0.5) * (800 / childNodesInLevel);
+            const childY = 50 + childLevel * levelHeight;
+            
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', parentX.toString());
+            line.setAttribute('y1', (parentY + nodeRadius).toString());
+            line.setAttribute('x2', childX.toString());
+            line.setAttribute('y2', (childY - nodeRadius).toString());
+            line.setAttribute('class', 'heap-edge');
+            
+            // Highlight active edges
+            const step = state.steps[state.currentStep];
+            if (step) {
+                if (step.activeNodes.includes(parentIdx) && step.activeNodes.includes(childIdx)) {
+                    line.classList.add('heap-edge-active');
+                }
+                if (step.compareNodes.includes(parentIdx) && step.compareNodes.includes(childIdx)) {
+                    line.classList.add('heap-edge-active');
+                }
+            }
+            
+            svg.appendChild(line);
+        }
+
+        function createNode(index, value, x, y, radius, step) {
+            const container = document.getElementById('heapNodes');
+            
+            const node = document.createElement('div');
+            node.className = 'heap-node absolute rounded-full border-2 flex flex-col items-center justify-center transition-all duration-500';
+            node.style.width = `${radius * 2}px`;
+            node.style.height = `${radius * 2}px`;
+            node.style.left = `${x - radius}px`;
+            node.style.top = `${y - radius}px`;
+            node.style.borderColor = '#cbd5e1';
+            node.style.backgroundColor = '#f1f5f9';
+            
+            // Value
+            const valueSpan = document.createElement('span');
+            valueSpan.className = 'node-value font-bold text-lg';
+            valueSpan.textContent = value;
+            
+            // Index
+            const indexSpan = document.createElement('span');
+            indexSpan.className = 'text-xs text-slate-500 mt-1';
+            indexSpan.textContent = `[${index}]`;
+            
+            node.appendChild(valueSpan);
+            node.appendChild(indexSpan);
+            
+            // Apply styling based on current step
+            if (step) {
+                if (step.activeNodes.includes(index)) {
+                    node.classList.add('node-active');
+                    node.style.borderColor = '#3b82f6';
+                    node.style.backgroundColor = '#dbeafe';
+                }
+                if (step.compareNodes.includes(index)) {
+                    node.classList.add('node-compare');
+                    node.style.borderColor = '#f59e0b';
+                    node.style.backgroundColor = '#fef3c7';
+                }
+                if (step.swapNodes.includes(index)) {
+                    node.classList.add('node-swap');
+                    node.style.borderColor = '#ef4444';
+                    node.style.backgroundColor = '#fee2e2';
+                }
+                if (step.sortedIndex !== undefined && index >= step.sortedIndex) {
+                    node.style.borderColor = '#10b981';
+                    node.style.backgroundColor = '#d1fae5';
+                }
+                if (step.type === 'heapify_done' || step.type === 'heap_built') {
+                    node.style.borderColor = '#3b82f6';
+                    node.style.backgroundColor = '#dbeafe';
+                }
+            }
+            
+            container.appendChild(node);
+        }
+
+        function updateHeapProperties(arr, heapSize) {
+            if (heapSize > 0) {
+                document.getElementById('rootValue').textContent = arr[0];
+                document.getElementById('lastHeapValue').textContent = arr[heapSize - 1];
+                
+                // Find largest in heap
+                let largest = arr[0];
+                for (let i = 1; i < heapSize; i++) {
+                    if (arr[i] > largest) largest = arr[i];
+                }
+                document.getElementById('largestValue').textContent = largest;
+            }
+            
+            const step = state.steps[state.currentStep];
+            if (step && step.swapNodes.length >= 2) {
+                document.getElementById('swapValue').textContent = 
+                    `${arr[step.swapNodes[0]]} ↔ ${arr[step.swapNodes[1]]}`;
+            } else {
+                document.getElementById('swapValue').textContent = '-';
+            }
+        }
+
+        function updateControls() {
+            document.getElementById('prevBtn').disabled = state.currentStep === 0;
+            document.getElementById('nextBtn').disabled = state.currentStep === state.steps.length - 1;
+            document.getElementById('currentStep').textContent = 
+                `${state.currentStep + 1}/${state.steps.length}`;
+            
+            const speedValue = parseInt(document.getElementById('speedControl').value);
+            state.speed = 1000 - (speedValue - 1) * 100;
+            
+            // Update phase highlighting
+            const phaseBuild = document.getElementById('phaseBuild');
+            const phaseSort = document.getElementById('phaseSort');
+            const step = state.steps[state.currentStep];
+            
+            if (step) {
+                if (step.type === 'sorted' || (step.sortedIndex !== undefined && step.sortedIndex > 0)) {
+                    phaseBuild.classList.remove('phase-active');
+                    phaseSort.classList.add('phase-active');
+                } else {
+                    phaseBuild.classList.add('phase-active');
+                    phaseSort.classList.remove('phase-active');
+                }
+            }
+        }
+
+        function updateStepDetails() {
+            const step = state.steps[state.currentStep];
+            if (!step) return;
+            
+            // Update operation description
+            document.getElementById('currentOperation').innerHTML = `
+                <p class="font-medium text-slate-800">${step.message}</p>
+                ${step.heapifyIndex !== undefined ? 
+                    `<p class="text-sm text-slate-600 mt-1">Heapify index: ${step.heapifyIndex}</p>` : ''}
+            `;
+            
+            // Update code snippet
+            const codeSnippet = document.getElementById('codeSnippet');
+            if (step.code) {
+                codeSnippet.classList.remove('hidden');
+                codeSnippet.textContent = step.code;
+            } else {
+                codeSnippet.classList.add('hidden');
+            }
+            
+            // Update counters
+            document.getElementById('comparisonCount').textContent = step.comparisons || 0;
+            document.getElementById('swapCount').textContent = step.swaps || 0;
+            
+            // Update heap status
+            const heapStatus = document.getElementById('heapStatus');
+            const nextOperation = document.getElementById('nextOperation');
+            
+            if (step.type === 'heap_built') {
+                heapStatus.innerHTML = '<span class="text-emerald-700">✅ Max heap fully built</span>';
+                nextOperation.textContent = 'Ready to start sorting phase';
+            } else if (step.type === 'sorted') {
+                heapStatus.innerHTML = '<span class="text-emerald-700">✅ Array completely sorted</span>';
+                nextOperation.textContent = 'Algorithm complete';
+            } else if (step.heapSize > 0) {
+                heapStatus.innerHTML = `<span class="text-blue-700">Building/Maintaining max heap (size: ${step.heapSize})</span>`;
+                const nextStep = state.steps[state.currentStep + 1];
+                if (nextStep) {
+                    nextOperation.textContent = `Next: ${nextStep.message.substring(0, 60)}...`;
+                }
+            }
+        }
+
+        function nextStep() {
+            if (state.currentStep < state.steps.length - 1) {
+                state.currentStep++;
+                updateVisualization();
+            }
+        }
+
+        function prevStep() {
+            if (state.currentStep > 0) {
+                state.currentStep--;
+                updateVisualization();
+            }
+        }
+
+        function updateVisualization() {
+            renderArray();
+            renderHeapTree();
+            updateControls();
+            updateStepDetails();
+            generateAlgorithmSteps();
+        }
+
+        function generateAlgorithmSteps() {
+            const buildSteps = document.getElementById('phaseBuildSteps');
+            const sortSteps = document.getElementById('phaseSortSteps');
+            buildSteps.innerHTML = '';
+            sortSteps.innerHTML = '';
+            
+            const currentStepIndex = state.currentStep;
+            let buildStepCount = 0;
+            let sortStepCount = 0;
+            
+            state.steps.forEach((step, index) => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = `algorithm-step ${index === currentStepIndex ? 'algorithm-step-active' : ''}`;
+                
+                const stepText = document.createElement('div');
+                stepText.className = 'text-sm';
+                
+                const stepNumber = document.createElement('span');
+                stepNumber.className = 'font-medium text-slate-700';
+                stepNumber.textContent = `Step ${index + 1}: `;
+                
+                const stepDesc = document.createElement('span');
+                stepDesc.className = 'text-slate-600';
+                stepDesc.textContent = step.message.length > 50 ? 
+                    step.message.substring(0, 50) + '...' : step.message;
+                
+                stepText.appendChild(stepNumber);
+                stepText.appendChild(stepDesc);
+                stepDiv.appendChild(stepText);
+                
+                if (step.type === 'sorted' || (step.sortedIndex !== undefined && step.sortedIndex > 0)) {
+                    sortStepCount++;
+                    sortSteps.appendChild(stepDiv);
+                } else {
+                    buildStepCount++;
+                    buildSteps.appendChild(stepDiv);
+                }
+            });
+            
+            // Show/hide sort steps based on phase
+            if (sortStepCount > 0) {
+                document.getElementById('phaseSortSteps').classList.remove('hidden');
+            }
+        }
+
+        function toggleAutoPlay() {
+            const button = document.getElementById('autoPlayBtn');
+            
+            if (state.isPlaying) {
+                clearInterval(state.autoPlayInterval);
+                state.isPlaying = false;
+                button.innerHTML = '▶ Start Auto Play';
+                button.className = 'w-full py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium';
+            } else {
+                state.isPlaying = true;
+                button.innerHTML = '⏸ Stop Auto Play';
+                button.className = 'w-full py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium';
+                
+                state.autoPlayInterval = setInterval(() => {
+                    if (state.currentStep < state.steps.length - 1) {
+                        nextStep();
+                    } else {
+                        toggleAutoPlay();
+                    }
+                }, state.speed);
+            }
+        }
+
+        function updateArrayFromInput() {
+            const input = document.getElementById('arrayInput').value;
+            const newArray = input.split(',').map(num => parseInt(num.trim())).filter(num => !isNaN(num));
+            
+            if (newArray.length > 0) {
+                state.array = newArray;
+                state.currentStep = 0;
+                state.isPlaying = false;
+                if (state.autoPlayInterval) {
+                    clearInterval(state.autoPlayInterval);
+                }
+                initSimulation();
+            }
+        }
+
+        function resetSimulation() {
+            state.currentStep = 0;
+            state.isPlaying = false;
+            if (state.autoPlayInterval) {
+                clearInterval(state.autoPlayInterval);
+            }
+            document.getElementById('autoPlayBtn').innerHTML = '▶ Start Auto Play';
+            document.getElementById('autoPlayBtn').className = 'w-full py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium';
+            initSimulation();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initSimulation();
+            
+            // Set up event listeners for speed control
+            document.getElementById('speedControl').addEventListener('input', (e) => {
+                state.speed = 1000 - (parseInt(e.target.value) - 1) * 100;
+                if (state.isPlaying) {
+                    clearInterval(state.autoPlayInterval);
+                    state.autoPlayInterval = setInterval(() => {
+                        if (state.currentStep < state.steps.length - 1) {
+                            nextStep();
+                        } else {
+                            toggleAutoPlay();
+                        }
+                    }, state.speed);
+                }
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') {
+                    nextStep();
+                } else if (e.key === 'ArrowLeft') {
+                    prevStep();
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    toggleAutoPlay();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
